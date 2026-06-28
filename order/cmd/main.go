@@ -5,6 +5,7 @@ import (
 
 	"github.com/maduvitorino/microservices/order/config"
 	"github.com/maduvitorino/microservices/order/internal/adapters/db"
+	payment_adapter "github.com/maduvitorino/microservices/order/internal/adapters/payment"
 
 	// "github.com/maduvitorino/microservices/order/internal/adapters/rest"
 	"github.com/maduvitorino/microservices/order/internal/adapters/grpc"
@@ -17,7 +18,12 @@ func main() {
 		log.Fatalf("failed to connect to database: %v", err)
 	}
 
-	application := api.NewApplication(dbAdapter)
+	paymentAdapter, err := payment_adapter.NewAdapter(config.GetPaymentServiceUrl())
+	if err != nil {
+		log.Fatalf("failed to initialize payment stub: %v", err)
+	}
+
+	application := api.NewApplication(dbAdapter, paymentAdapter)
 	grpcAdapter := grpc.NewAdapter(application, config.GetApplicationPort())
 	grpcAdapter.Run()
 }
