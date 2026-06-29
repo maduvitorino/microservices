@@ -29,3 +29,7 @@ require (
 )
 
 replace github.com/maduvitorino/microservices-proto/golang/payment => ../../microservices-proto/golang/payment
+
+require github.com/maduvitorino/microservices-proto/golang/shipping v0.0.0-00010101000000-000000000000
+
+replace github.com/maduvitorino/microservices-proto/golang/shipping => ../../microservices-proto/golang/shipping

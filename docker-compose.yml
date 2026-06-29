@@ -1,0 +1,68 @@
+# Suba tudo com:  docker compose up --build
+# (rode a partir da pasta microservices/)
+services:
+  mysql:
+    image: mysql:8
+    container_name: mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: minhasenha
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-pminhasenha"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  payment:
+    build:
+      context: ..
+      dockerfile: microservices/payment/Dockerfile
+    environment:
+      ENV: development
+      DB_DRIVER: mysql
+      DATA_SOURCE_URL: "root:minhasenha@tcp(mysql:3306)/payment"
+      APPLICATION_PORT: "3001"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "3001:3001"
+
+  shipping:
+    build:
+      context: ..
+      dockerfile: microservices/shipping/Dockerfile
+    environment:
+      ENV: development
+      DB_DRIVER: mysql
+      DATA_SOURCE_URL: "root:minhasenha@tcp(mysql:3306)/shipping"
+      APPLICATION_PORT: "3002"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "3002:3002"
+
+  order:
+    build:
+      context: ..
+      dockerfile: microservices/order/Dockerfile
+    environment:
+      ENV: development
+      DB_DRIVER: mysql
+      DATA_SOURCE_URL: "root:minhasenha@tcp(mysql:3306)/order"
+      APPLICATION_PORT: "3000"
+      PAYMENT_SERVICE_URL: "payment:3001"
+      SHIPPING_SERVICE_URL: "shipping:3002"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      payment:
+        condition: service_started
+      shipping:
+        condition: service_started
+    ports:
+      - "3000:3000"

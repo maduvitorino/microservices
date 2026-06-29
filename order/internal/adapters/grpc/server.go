@@ -28,7 +28,10 @@ func (a Adapter) Create(ctx context.Context, request *order.CreateOrderRequest) 
 	if err != nil {
 		return nil, err
 	}
-	return &order.CreateOrderResponse{OrderId: int32(result.ID)}, nil
+	return &order.CreateOrderResponse{
+		OrderId:               int32(result.ID),
+		EstimatedDeliveryDays: result.DeliveryDays,
+	}, nil
 }
 
 type Adapter struct {

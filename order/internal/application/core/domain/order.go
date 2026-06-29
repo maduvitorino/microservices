@@ -9,11 +9,12 @@ type OrderItem struct {
 }
 
 type Order struct {
-	ID         int64       `json:"id"`
-	CustomerID int64       `json:"customer_id"`
-	Status     string      `json:"status"`
-	OrderItems []OrderItem `json:"order_items"`
-	CreatedAt  int64       `json:"created_at"`
+	ID            int64       `json:"id"`
+	CustomerID    int64       `json:"customer_id"`
+	Status        string      `json:"status"`
+	OrderItems    []OrderItem `json:"order_items"`
+	CreatedAt     int64       `json:"created_at"`
+	DeliveryDays  int32       `json:"delivery_days"`
 }
 
 func NewOrder(customerID int64, orderItems []OrderItem) Order {
